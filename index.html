@@ -5,180 +5,182 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>استوديو قناتي</title>
 <style>
-:root{--bg:#f3f4fb;--card:#fff;--ink:#1b1f3b;--line:#d5d8ea;--main:#5b3df5;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1122;--card:#1a1d35;--ink:#eef0ff;--line:#333859;--main:#7b63ff;color-scheme:dark}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Tahoma,sans-serif}
-main{max-width:900px;margin:auto;padding:16px}
-h1{margin:8px 0 16px}
-nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
-nav button{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:14px;font-size:1rem}
-nav button b{display:block;font-size:2rem}
-nav button.on{border-color:var(--main)}
-input,textarea,.go{width:100%;font:inherit;padding:10px;margin:5px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-button{font-family:inherit;cursor:pointer}
-.go{background:var(--main);color:#fff;border:0}
-.go:disabled{opacity:.5}
-.box{white-space:pre-wrap;background:var(--card);border-radius:12px;padding:12px;margin:8px 0}
-img{max-width:100%;border-radius:12px}
+body{margin:0;background:#11132a;color:#f2f2ff;font:16px/1.7 Tahoma,sans-serif}
+main{max-width:820px;margin:auto;padding:16px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+section{background:#1c1f42;border-radius:18px;padding:16px;margin-top:14px}
+button,input,textarea,select{font:inherit;border-radius:12px;border:1px solid #454a80;background:#272b57;color:inherit;padding:10px}
+input,textarea,select{width:100%;box-sizing:border-box;margin:5px 0}
+button{cursor:pointer;margin:4px}
+.go,nav .on{background:linear-gradient(90deg,#6c4bff,#d946a8);border:0}
+.idea{display:block;background:#272b57;border-radius:12px;padding:10px;margin:6px 0}
+.idea input{width:auto;margin-left:8px}
+video{max-width:100%;max-height:420px;border-radius:12px}
+#status{position:sticky;bottom:0;background:#000;padding:10px;border-radius:12px;white-space:pre-wrap}
 [hidden]{display:none}
 </style>
 </head>
 <body>
 <main>
-<h1>استوديو قناتي</h1>
+<h1>🎬 استوديو قناتي</h1>
 <nav id="nav"></nav>
-<section id="work">
-<h2 id="title"></h2>
-<div id="log" aria-live="polite"></div>
-<textarea id="q" rows="3" placeholder="اكتب طلبك هنا"></textarea>
-<button class="go" id="send">ابعت</button>
+<section data-s="0">
+<h2>اختار نوع المحتوى</h2>
+<div id="cats"></div>
+<input id="topic" placeholder="أو اكتب أي موضوع">
+<button class="go" id="ideasBtn">ولّد 10 أفكار</button>
+<div id="ideas"></div>
+<select id="kind"><option value="short">شورت (بالطول)</option><option value="long">فيديو طويل (بالعرض)</option></select>
+<label>عدد المشاهد (كل مشهد بفلوس)<input id="count" type="number" min="1" max="30" value="6"></label>
+<button class="go" id="scriptBtn">اكتب السكريبت للفكرة المختارة</button>
 </section>
-<section id="vid" hidden>
-<h2>فيديو جديد</h2>
-<textarea id="vprompt" rows="4" placeholder="وصف المشهد"></textarea>
-<button class="go" id="gen">ولّد الفيديو</button>
-<label>أو اختار فيديو جاهز من جهازك<input id="file" type="file" accept="video/*"></label>
-<div id="status" class="box" aria-live="polite">لسه مفيش فيديو.</div>
-<video id="player" controls hidden style="max-width:100%;max-height:420px"></video>
-<button class="go" id="meta">اكتب العنوان والوصف</button>
+<section data-s="1" hidden>
+<h2>السكريبت والفيديو</h2>
+<p>راجع وعدّل المشاهد. كل فقرة (بينها سطر فاضي) مشهد.</p>
+<textarea id="script" rows="12"></textarea>
+<button id="trBtn">ترجم السكريبت للعربي</button>
+<p id="tr" style="white-space:pre-wrap"></p>
+<button class="go" id="makeBtn">ولّد المشاهد وجمّعها</button>
+<video id="player" controls></video>
+<a id="save" hidden style="color:#9cf">حفظ الفيديو على الجهاز</a>
+<button class="go" id="metaBtn">التالي: العنوان والوصف</button>
+</section>
+<section data-s="2" hidden>
+<h2>العنوان والوصف</h2>
 <input id="vt" maxlength="100" placeholder="العنوان">
-<textarea id="vd" rows="4" placeholder="الوصف"></textarea>
-<label>الظهور<select id="privacy" class="box"><option value="public">عام</option><option value="private">خاص</option><option value="unlisted">غير مدرج</option></select></label>
-<label>هل الفيديو للأطفال؟<select id="kids" class="box"><option value="">اختار</option><option value="yes">أيوه</option><option value="no">لأ</option></select></label>
-<label><input id="synth" type="checkbox" checked style="width:auto"> فيه مشاهد واقعية معمولة بالـ AI</label>
-<button class="go" id="up">راجعت، انشر على يوتيوب</button>
+<textarea id="vd" rows="6" placeholder="الوصف والهاشتاجات"></textarea>
+<button class="go" id="next">التالي: النشر</button>
 </section>
-<section id="chars" hidden>
-<h2>مكتبة الشخصيات</h2>
-<textarea id="people" rows="10" placeholder="اسم كل شخصية وشكلها وطباعها"></textarea>
+<section data-s="3" hidden>
+<h2>النشر</h2>
+<select id="kids"><option value="">هل الفيديو للأطفال؟</option><option value="yes">أيوه</option><option value="no">لأ</option></select>
+<select id="privacy"><option value="private">خاص</option><option value="public">عام</option></select>
+<button class="go" id="up">راجعت الفيديو، انشره</button>
 </section>
-<section id="set" hidden>
+<section data-s="4" hidden>
 <h2>الإعدادات</h2>
-<label>مفتاح OpenRouter<input id="key" type="password" dir="ltr"></label>
-<label>نموذج الكتابة<input id="model" dir="ltr" value="openrouter/auto"></label>
-<label>نموذج الفيديو (انسخ اسمه من OpenRouter)<input id="vmodel" dir="ltr"></label>
-<label>Google OAuth Client ID<input id="cid" dir="ltr"></label>
-<label>قناتك عن إيه؟<input id="niche"></label>
+<input id="key" type="password" dir="ltr" placeholder="مفتاح OpenRouter">
+<input id="model" dir="ltr" placeholder="نموذج الكتابة" value="openrouter/free">
+<input id="vmodel" dir="ltr" placeholder="نموذج فيديو بيدعم الصوت">
+<input id="cid" dir="ltr" placeholder="Google OAuth Client ID">
+<textarea id="people" rows="5" placeholder="الشخصيات: الاسم والشكل واللبس والصوت"></textarea>
 </section>
+<p id="status" aria-live="polite">ابدأ من الإعدادات وحط المفتاح.</p>
 </main>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
-const $=id=>document.getElementById(id);
-const tools=[
-['💬','شات',''],
-['💡','أفكار','اقترح 10 أفكار فيديو جديدة، لكل فكرة عنوان وبداية جذابة.'],
-['📱','شورتس','اكتب سكريبت Short أقل من 60 ثانية مقسم لمشاهد.'],
-['🎬','فيديو طويل','اكتب سكريبت طويل بمقدمة وفصول وخاتمة.'],
-['🎥','اعمل فيديو','vid'],
-['🧑‍🎨','الشخصيات','chars'],
-['⚙️','الإعدادات','set']];
-let current=tools[0],history=[];
-['key','model','vmodel','cid','niche','people'].forEach(id=>{
+const $=id=>document.getElementById(id),say=t=>$('status').textContent=t;
+['key','model','vmodel','cid','people'].forEach(id=>{
   try{const v=localStorage.getItem('st_'+id);if(v)$(id).value=v}catch(e){}
   $(id).oninput=()=>{try{localStorage.setItem('st_'+id,$(id).value)}catch(e){}};
 });
-tools.forEach((t,i)=>{
-  const b=document.createElement('button');
-  b.innerHTML='<b>'+t[0]+'</b>'+t[1];
-  b.onclick=()=>{
-    current=t;history=[];$('log').textContent='';
-    [...$('nav').children].forEach(x=>x.classList.toggle('on',x===b));
-    const p=t[2];
-    $('chars').hidden=p!=='chars';$('set').hidden=p!=='set';
-    $('vid').hidden=p!=='vid';$('work').hidden=['chars','set','vid'].includes(p);$('title').textContent=t[1];
-  };
-  $('nav').appendChild(b);
-});
-$('nav').firstChild.click();
-function box(text){
-  const d=document.createElement('div');d.className='box';d.textContent=text;
-  $('log').appendChild(d);return d;
+function go(n){
+  document.querySelectorAll('section').forEach(s=>s.hidden=s.dataset.s!=n);
+  [...$('nav').children].forEach((b,i)=>b.classList.toggle('on',i==n));
 }
+['💡 الأفكار','🎥 الفيديو','📝 الوصف','🚀 النشر','⚙️ الإعدادات'].forEach((t,i)=>{
+  const b=document.createElement('button');b.textContent=t;b.onclick=()=>go(i);$('nav').appendChild(b);
+});
+go(0);
+['👻 قصص رعب','😂 كوميدي','🧒 قصص أطفال','🕵️ غموض','🚀 خيال علمي','📚 معلومات'].forEach(t=>{
+  const b=document.createElement('button');b.textContent=t;b.onclick=()=>$('topic').value=t.slice(t.indexOf(' ')+1);$('cats').appendChild(b);
+});
+const auth=()=>({Authorization:'Bearer '+$('key').value.trim()});
 async function api(path,body){
-  const r=await fetch('https://openrouter.ai/api/v1/'+path,{method:'POST',
-    headers:{'Content-Type':'application/json',Authorization:'Bearer '+$('key').value.trim()},
-    body:JSON.stringify(body)});
+  if(!$('key').value)throw new Error('حط المفتاح في الإعدادات');
+  const r=await fetch('https://openrouter.ai/api/v1/'+path,{method:'POST',headers:{...auth(),'Content-Type':'application/json'},body:JSON.stringify(body)});
   const d=await r.json();
   if(!r.ok)throw new Error(d.error?.message||r.status);
   return d;
 }
-$('send').onclick=async()=>{
-  const q=$('q').value.trim()||current[2];
-  if(!q)return;
-  if(!$('key').value){box('افتح الإعدادات وحط المفتاح الأول.');return}
-  box(q);const out=box('بيكتب...');$('send').disabled=true;
-  try{
-    const a=await chat(q,current[2],history);
-    out.textContent=a;history.push({role:'user',content:q},{role:'assistant',content:a});$('q').value='';
-  }catch(e){out.textContent='الطلب فشل: '+e.message}
-  $('send').disabled=false;
-};
-async function chat(q,task,past){
-  const system='أنت مساعد إنتاج لقناة يوتيوب عن: '+$('niche').value+'\nالشخصيات: '+$('people').value+'\n'+task+'\nرد بالعربي.';
-  const d=await api('chat/completions',{model:$('model').value.trim(),messages:[{role:'system',content:system},...past,{role:'user',content:q}]});
-  return d.choices[0].message.content;
+const ask=async q=>(await api('chat/completions',{model:$('model').value.trim(),messages:[{role:'user',content:q}]})).choices[0].message.content.trim();
+function on(id,fn){$(id).onclick=async()=>{$(id).disabled=true;try{await fn()}catch(e){say('حصلت مشكلة: '+e.message)}$(id).disabled=false}}
+let chosen='',clips=[],made='',video=null;
+on('ideasBtn',async()=>{
+  say('بيفكر...');
+  const a=await ask('اقترح 10 أفكار فيديو جديدة ومشوقة عن: '+$('topic').value+'. الجمهور أجنبي بيتكلم إنجليزي. كل فكرة في سطر واحد: عنوان بالإنجليزي ثم شرح قصير بالعربي بين قوسين. من غير مقدمة.');
+  $('ideas').textContent='';chosen='';
+  a.split('\n').filter(x=>x.trim()).slice(0,10).forEach(t=>{
+    const l=document.createElement('label'),r=document.createElement('input');
+    l.className='idea';r.type='radio';r.name='idea';r.onchange=()=>chosen=t;l.append(r,t);$('ideas').appendChild(l);
+  });
+  say('اختار فكرة واحدة تشتغل عليها.');
+});
+on('scriptBtn',async()=>{
+  if(!chosen)return say('اختار فكرة الأول.');
+  say('بيكتب السكريبت...');
+  $('script').value=await ask('اكتب سكريبت لفكرة: '+chosen+'\nعدد المشاهد '+$('count').value+' بالظبط، كل مشهد مدته ثواني قليلة. لكل مشهد فقرة واحدة فيها: وصف الصورة والحركة والكاميرا والإضاءة، ثم جملة قصيرة جداً تقولها الشخصية أو الراوي بالإنجليزية الأمريكية الطبيعية. اكتب كل المشهد بالإنجليزية فقط، بأسلوب يناسب جمهور أجنبي. افصل بين المشاهد بسطر فاضي، من غير عناوين أو مقدمة. أول مشهد يشد المشاهد.\nالشخصيات: '+$('people').value);
+  clips=[];go(1);say('راجع السكريبت.');
+});
+on('trBtn',async()=>{say('بيترجم...');$('tr').textContent=await ask('ترجم للعربي للمراجعة فقط:\n'+$('script').value);say('الترجمة للفهم، والفيديو هيتعمل من النص الإنجليزي.')});
+async function makeClip(text){
+  const job=await api('videos',{model:$('vmodel').value.trim(),aspect_ratio:$('kind').value==='short'?'9:16':'16:9',generate_audio:true,
+    prompt:'Cinematic. All speech and on-screen text in English. Characters: '+$('people').value+'\nScene: '+text});
+  const url='https://openrouter.ai/api/v1/videos/'+job.id;let s=job;
+  while(!['completed','failed','cancelled','expired'].includes(s.status)){
+    await new Promise(r=>setTimeout(r,15000));
+    const r=await fetch(url,{headers:auth()});if(!r.ok)throw new Error('متابعة الطلب فشلت '+job.id);s=await r.json();
+  }
+  if(s.status!=='completed')throw new Error('المشهد فشل: '+s.status);
+  const f=await fetch(url+'/content',{headers:auth()});if(!f.ok)throw new Error('تحميل المشهد فشل '+job.id);
+  return f.blob();
 }
-let video=null;
-const say=t=>$('status').textContent=t;
-function show(blob){video=blob;$('player').src=URL.createObjectURL(blob);$('player').hidden=false;say('الفيديو جاهز، راجعه.')}
-$('file').onchange=()=>{if($('file').files[0])show($('file').files[0])};
-$('gen').onclick=async()=>{
-  const prompt=$('vprompt').value.trim();
-  if(!prompt||!$('key').value||!$('vmodel').value){say('اكتب الوصف، وحط المفتاح ونموذج الفيديو في الإعدادات.');return}
-  $('gen').disabled=true;say('بيتبعت...');
-  const auth={Authorization:'Bearer '+$('key').value.trim()};
-  try{
-    let job=await api('videos',{model:$('vmodel').value.trim(),prompt:prompt+'\nالشخصيات: '+$('people').value});
-    const url='https://openrouter.ai/api/v1/videos/'+job.id;
-    while(!['completed','failed','cancelled','expired'].includes(job.status)){
-      say('بيتولد، استنى ومتقفلش الصفحة...');
-      await new Promise(r=>setTimeout(r,15000));
-      const r=await fetch(url,{headers:auth});
-      if(!r.ok)throw new Error(r.status+' رقم المهمة: '+job.id);
-      job=await r.json();
-    }
-    if(job.status!=='completed')throw new Error(job.status);
-    const f=await fetch(url+'/content',{headers:auth});
-    if(!f.ok)throw new Error(f.status);
-    show(await f.blob());
-  }catch(e){say('فشل: '+e.message)}
-  $('gen').disabled=false;
-};
-$('meta').onclick=async()=>{
-  const topic=$('vprompt').value.trim()||$('vt').value.trim();
-  if(!topic){say('اكتب وصف المشهد الأول.');return}
+async function merge(list){
+  const c=document.createElement('canvas'),short=$('kind').value==='short';
+  c.width=short?720:1280;c.height=short?1280:720;
+  const g=c.getContext('2d'),ac=new AudioContext(),out=ac.createMediaStreamDestination();await ac.resume();
+  const stream=c.captureStream(30);stream.addTrack(out.stream.getAudioTracks()[0]);
+  const type=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:5e6}),parts=[];
+  rec.ondataavailable=e=>parts.push(e.data);rec.start();rec.pause();
+  for(const b of list){
+    const v=document.createElement('video');v.src=URL.createObjectURL(b);
+    await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no});
+    ac.createMediaElementSource(v).connect(out);
+    await v.play();rec.resume();
+    const t=setInterval(()=>g.drawImage(v,0,0,c.width,c.height),33);
+    await new Promise(ok=>v.onended=ok);clearInterval(t);rec.pause();
+  }
+  await new Promise(ok=>{rec.onstop=ok;rec.stop()});ac.close();
+  return new Blob(parts,{type});
+}
+on('makeBtn',async()=>{
+  const scenes=$('script').value.split(/\n\s*\n/).filter(x=>x.trim());
+  if(!scenes.length||!$('vmodel').value)return say('محتاج سكريبت ونموذج فيديو.');
+  const key=$('script').value+$('kind').value+$('vmodel').value;
+  if(key!==made){clips=[];made=key}
+  video=null;
+  for(let i=clips.length;i<scenes.length;i++){say('بيولّد المشهد '+(i+1)+' من '+scenes.length+'. متقفلش الصفحة.');clips.push(await makeClip(scenes[i]))}
+  say('بيجمّع الفيديو. سيب الصفحة مفتوحة قدامك لحد ما يخلص.');
+  video=await merge(clips);
+  $('player').src=$('save').href=URL.createObjectURL(video);
+  $('save').download='video.'+(video.type.includes('mp4')?'mp4':'webm');$('save').hidden=false;
+  say('الفيديو جاهز. شوفه كله.');
+});
+on('metaBtn',async()=>{
   say('بيكتب العنوان والوصف...');
-  try{
-    const a=await chat(topic,'اكتب في أول سطر عنوان فيديو جذاب فقط، وبعده الوصف مع هاشتاجات. من غير أي كلام تاني.',[]);
-    const lines=a.trim().split('\n');
-    $('vt').value=lines.shift().slice(0,100);$('vd').value=lines.join('\n').trim();
-    say('راجع العنوان والوصف.');
-  }catch(e){say('فشل: '+e.message)}
-};
+  const lines=(await ask('اكتب لفيديو فكرته: '+chosen+'\nبالإنجليزية فقط: أول سطر عنوان جذاب وصادق، وبعده الوصف والهاشتاجات. من غير كلام تاني.')).split('\n');
+  $('vt').value=lines.shift().slice(0,100);$('vd').value=lines.join('\n').trim();go(2);say('راجع وعدّل.');
+});
+$('next').onclick=()=>go(3);
 $('up').onclick=()=>{
-  if(!video||!$('vt').value.trim()||!$('kids').value){say('محتاج فيديو وعنوان واختيار "للأطفال".');return}
-  if(!window.google||!$('cid').value){say('حط الـ Client ID، وافتح الموقع من رابطه مش من الملف.');return}
-  google.accounts.oauth2.initTokenClient({client_id:$('cid').value.trim(),
-    scope:'https://www.googleapis.com/auth/youtube.upload',callback:upload}).requestAccessToken();
+  if(!video||!$('vt').value||!$('kids').value)return say('محتاج فيديو وعنوان واختيار للأطفال.');
+  if(!window.google||!$('cid').value)return say('حط الـ Client ID في الإعدادات.');
+  google.accounts.oauth2.initTokenClient({client_id:$('cid').value.trim(),scope:'https://www.googleapis.com/auth/youtube.upload',callback:async t=>{
+    try{
+      if(!t.access_token)throw new Error('تسجيل الدخول ماتمش');
+      say('بيترفع...');$('up').disabled=true;
+      const s=await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',{method:'POST',
+        headers:{Authorization:'Bearer '+t.access_token,'Content-Type':'application/json','X-Upload-Content-Type':video.type},
+        body:JSON.stringify({snippet:{title:$('vt').value,description:$('vd').value},status:{privacyStatus:$('privacy').value,selfDeclaredMadeForKids:$('kids').value==='yes',containsSyntheticMedia:true}})});
+      if(!s.ok)throw new Error(await s.text());
+      const r=await fetch(s.headers.get('Location'),{method:'PUT',body:video});
+      if(!r.ok)throw new Error(await r.text());
+      say('اترفع: https://youtu.be/'+(await r.json()).id);
+    }catch(e){say('الرفع فشل: '+e.message)}
+    $('up').disabled=false;
+  }}).requestAccessToken();
 };
-async function upload(t){
-  if(!t.access_token){say('تسجيل الدخول ماتمش.');return}
-  $('up').disabled=true;say('بيترفع...');
-  try{
-    const start=await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',{
-      method:'POST',
-      headers:{Authorization:'Bearer '+t.access_token,'Content-Type':'application/json','X-Upload-Content-Type':video.type||'video/mp4'},
-      body:JSON.stringify({snippet:{title:$('vt').value.trim(),description:$('vd').value},
-        status:{privacyStatus:$('privacy').value,selfDeclaredMadeForKids:$('kids').value==='yes',containsSyntheticMedia:$('synth').checked}})});
-    if(!start.ok)throw new Error(await start.text());
-    const r=await fetch(start.headers.get('Location'),{method:'PUT',body:video});
-    if(!r.ok)throw new Error(await r.text());
-    say('اترفع: https://youtu.be/'+(await r.json()).id);
-    video=null;
-  }catch(e){say('الرفع فشل: '+e.message)}
-  $('up').disabled=false;
-}
 </script>
 </body>
 </html>
